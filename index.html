@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>被动收入工具箱</title>
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-light: #dbeafe;
+  --primary-dark: #1d4ed8;
+  --success: #16a34a;
+  --success-light: #dcfce7;
+  --warning: #ea580c;
+  --warning-light: #fff7ed;
+  --danger: #dc2626;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+  --radius: 12px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+.app { max-width: 960px; margin: 0 auto; padding: 16px; }
+
+/* Header */
+.header { text-align: center; padding: 24px 0 16px; }
+.header h1 { font-size: 24px; font-weight: 700; color: var(--text); }
+.header p { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+
+/* Tabs */
+.tabs { display: flex; gap: 8px; margin-bottom: 20px; background: var(--card); padding: 6px; border-radius: var(--radius); box-shadow: var(--shadow); overflow-x: auto; }
+.tab { flex: 1; padding: 12px 8px; border: none; background: transparent; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text-secondary); transition: all 0.2s; white-space: nowrap; text-align: center; }
+.tab:hover { background: var(--primary-light); color: var(--primary); }
+.tab.active { background: var(--primary); color: #fff; }
+.tab-icon { display: block; font-size: 20px; margin-bottom: 2px; }
+
+/* Panels */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Cards */
+.card { background: var(--card); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+.card-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.card-title .icon { font-size: 20px; }
+
+/* Summary */
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.summary-item { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); text-align: center; }
+.summary-value { font-size: 24px; font-weight: 700; color: var(--primary); }
+.summary-value.success { color: var(--success); }
+.summary-label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+/* Form */
+.form-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.form-group { flex: 1; min-width: 120px; }
+.form-group label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 4px; font-weight: 500; }
+.form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; transition: border 0.2s; background: #fff; }
+.form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+
+/* Buttons */
+.btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-success:hover { background: #15803d; }
+.btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text-secondary); }
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+.btn-danger { background: transparent; color: var(--danger); font-size: 13px; padding: 6px 10px; }
+.btn-danger:hover { background: #fef2f2; }
+.btn-sm { padding: 6px 14px; font-size: 13px; }
+.btn-block { width: 100%; justify-content: center; }
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; padding: 10px 12px; background: var(--bg); color: var(--text-secondary); font-weight: 600; font-size: 13px; white-space: nowrap; cursor: pointer; user-select: none; }
+th:hover { color: var(--primary); }
+th .sort-arrow { margin-left: 4px; font-size: 11px; }
+td { padding: 10px 12px; border-top: 1px solid var(--border); }
+tr:hover td { background: var(--primary-light); }
+.yield-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+.yield-high { background: var(--success-light); color: var(--success); }
+.yield-mid { background: var(--primary-light); color: var(--primary); }
+.yield-low { background: var(--warning-light); color: var(--warning); }
+
+/* Calendar */
+.cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.cal-header h3 { font-size: 18px; font-weight: 700; }
+.cal-nav { background: transparent; border: none; font-size: 20px; cursor: pointer; padding: 4px 12px; border-radius: 8px; color: var(--text-secondary); }
+.cal-nav:hover { background: var(--primary-light); color: var(--primary); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-weekday { text-align: center; font-size: 12px; font-weight: 600; color: var(--text-secondary); padding: 8px 0; }
+.cal-day { aspect-ratio: 1; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 6px 4px; font-size: 14px; cursor: pointer; transition: all 0.15s; border: 2px solid transparent; min-height: 70px; position: relative; }
+.cal-day:hover { background: var(--primary-light); }
+.cal-day.today { border-color: var(--primary); }
+.cal-day.other-month { opacity: 0.35; }
+.cal-day .day-num { font-weight: 600; margin-bottom: 2px; }
+.cal-day .task-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin: 1px; }
+.task-dot.朋友圈 { background: #8b5cf6; }
+.task-dot.社群 { background: #06b6d4; }
+.task-dot.促销 { background: #f59e0b; }
+.task-dot.内容 { background: #10b981; }
+.task-dot.互动 { background: #ec4899; }
+.task-dot.other { background: #94a3b8; }
+
+/* Modal */
+.modal-overlay { display: none; position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--card); border-radius: var(--radius); padding: 24px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+.modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+.modal .btn { margin-top: 8px; }
+
+/* Task list in modal */
+.task-list { list-style: none; margin-bottom: 12px; }
+.task-list li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.task-list li:last-child { border-bottom: none; }
+.task-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+.tag-朋友圈 { background: #ede9fe; color: #7c3aed; }
+.tag-社群 { background: #cffafe; color: #0891b2; }
+.tag-促销 { background: #fef3c7; color: #d97706; }
+.tag-内容 { background: #d1fae5; color: #059669; }
+.tag-互动 { background: #fce7f3; color: #db2777; }
+.tag-other { background: #f1f5f9; color: #64748b; }
+
+/* Template buttons */
+.templates { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.tpl-btn { padding: 6px 12px; border-radius: 20px; border: 1.5px solid var(--border); background: #fff; font-size: 12px; cursor: pointer; transition: all 0.15s; }
+.tpl-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+/* Chart area */
+.chart-area { margin-top: 16px; }
+.chart-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.chart-bar-label { width: 80px; font-size: 13px; font-weight: 500; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chart-bar-track { flex: 1; height: 24px; background: var(--bg); border-radius: 6px; overflow: hidden; }
+.chart-bar-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 8px; font-size: 12px; font-weight: 600; color: #fff; transition: width 0.5s ease; min-width: 30px; }
+.chart-bar-value { font-size: 13px; font-weight: 600; color: var(--text-secondary); width: 70px; }
+
+/* Filter bar */
+.filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+.filter-bar input, .filter-bar select { padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; }
+.filter-bar input:focus, .filter-bar select:focus { outline: none; border-color: var(--primary); }
+
+/* Empty state */
+.empty { text-align: center; padding: 40px 20px; color: var(--text-secondary); }
+.empty .empty-icon { font-size: 40px; margin-bottom: 8px; }
+
+/* Toast */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--text); color: #fff; padding: 12px 24px; border-radius: 8px; font-size: 14px; z-index: 200; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.toast.show { opacity: 1; }
+
+/* Responsive */
+@media (max-width: 640px) {
+  .app { padding: 8px; }
+  .header h1 { font-size: 20px; }
+  .summary { grid-template-columns: repeat(2, 1fr); }
+  .form-row { flex-direction: column; }
+  .cal-day { min-height: 54px; padding: 4px 2px; }
+  .cal-day .day-num { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <h1>💰 被动收入工具箱</h1>
+    <p>股息计算 · 港股筛选 · 运营日历</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('calc')">
+      <span class="tab-icon">🧮</span>股息计算器
+    </button>
+    <button class="tab" onclick="switchTab('screener')">
+      <span class="tab-icon">🔍</span>港股筛选器
+    </button>
+    <button class="tab" onclick="switchTab('calendar')">
+      <span class="tab-icon">📅</span>运营日历
+    </button>
+  </div>
+
+  <!-- ==================== 股息计算器 ==================== -->
+  <div id="panel-calc" class="panel active">
+    <div class="summary" id="calc-summary">
+      <div class="summary-item">
+        <div class="summary-value" id="total-invest">¥0</div>
+        <div class="summary-label">总投入金额</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-value success" id="annual-dividend">¥0</div>
+        <div class="summary-label">年度股息收入</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-value" id="monthly-dividend">¥0</div>
+        <div class="summary-label">月均股息收入</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-value" id="avg-yield">0%</div>
+        <div class="summary-label">综合股息率</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">➕</span>添加持仓</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>股票名称</label>
+          <input type="text" id="calc-name" placeholder="如：中证红利ETF">
+        </div>
+        <div class="form-group">
+          <label>买入价格</label>
+          <input type="number" id="calc-price" placeholder="如：4.52" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>持有股数</label>
+          <input type="number" id="calc-shares" placeholder="如：1000" step="1">
+        </div>
+        <div class="form-group">
+          <label>股息率(%)</label>
+          <input type="number" id="calc-yield" placeholder="如：5.0" step="0.1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>市场</label>
+          <select id="calc-market">
+            <option value="A股">A股</option>
+            <option value="港股">港股</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex-end; display:flex; align-items:flex-end;">
+          <button class="btn btn-primary btn-block" onclick="addCalcRow()">添加到组合</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span>我的投资组合</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>股票</th>
+              <th>市场</th>
+              <th>买入价</th>
+              <th>股数</th>
+              <th>投入金额</th>
+              <th>股息率</th>
+              <th>年股息</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="calc-tbody"></tbody>
+        </table>
+      </div>
+      <div id="calc-empty" class="empty">
+        <div class="empty-icon">📋</div>
+        <div>还没有持仓，添加股票开始计算</div>
+      </div>
+    </div>
+
+    <div class="card" id="calc-chart-card" style="display:none">
+      <div class="card-title"><span class="icon">📈</span>股息收入分布</div>
+      <div class="chart-area" id="calc-chart"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 港股筛选器 ==================== -->
+  <div id="panel-screener" class="panel">
+    <div class="card">
+      <div class="card-title"><span class="icon">⚙️</span>筛选条件</div>
+      <div class="filter-bar">
+        <input type="text" id="scr-search" placeholder="搜索股票名称/代码" oninput="filterStocks()">
+        <select id="scr-sector" onchange="filterStocks()">
+          <option value="">全部行业</option>
+          <option value="银行">银行</option>
+          <option value="公用事业">公用事业</option>
+          <option value="电信">电信</option>
+          <option value="能源">能源</option>
+          <option value="REITs">REITs</option>
+          <option value="地产">地产</option>
+          <option value="保险">保险</option>
+          <option value="交通">交通</option>
+          <option value="其他">其他</option>
+        </select>
+        <select id="scr-yield" onchange="filterStocks()">
+          <option value="">全部股息率</option>
+          <option value="3">3%以上</option>
+          <option value="5">5%以上</option>
+          <option value="7">7%以上</option>
+          <option value="10">10%以上</option>
+        </select>
+        <select id="scr-sort" onchange="filterStocks()">
+          <option value="yield-desc">股息率 高→低</option>
+          <option value="yield-asc">股息率 低→高</option>
+          <option value="price-desc">股价 高→低</option>
+          <option value="price-asc">股价 低→高</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span>港股高息股列表 <span style="font-size:12px;font-weight:400;color:var(--text-secondary)">（数据仅供参考，请以实时行情为准）</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>代码</th>
+              <th>名称</th>
+              <th>行业</th>
+              <th onclick="sortScreener('price')" style="cursor:pointer">股价(HKD) <span class="sort-arrow">↕</span></th>
+              <th onclick="sortScreener('yield')" style="cursor:pointer">股息率 <span class="sort-arrow">↕</span></th>
+              <th>每股股息</th>
+              <th>派息频次</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="scr-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">➕</span>添加自定义股票</div>
+      <div class="form-row">
+        <div class="form-group"><label>代码</label><input type="text" id="scr-add-code" placeholder="如：00005"></div>
+        <div class="form-group"><label>名称</label><input type="text" id="scr-add-name" placeholder="如：汇丰控股"></div>
+        <div class="form-group"><label>行业</label>
+          <select id="scr-add-sector">
+            <option value="银行">银行</option><option value="公用事业">公用事业</option><option value="电信">电信</option>
+            <option value="能源">能源</option><option value="REITs">REITs</option><option value="地产">地产</option>
+            <option value="保险">保险</option><option value="交通">交通</option><option value="其他">其他</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>股价(HKD)</label><input type="number" id="scr-add-price" step="0.01"></div>
+        <div class="form-group"><label>股息率(%)</label><input type="number" id="scr-add-yield" step="0.1"></div>
+        <div class="form-group"><label>每股股息(HKD)</label><input type="number" id="scr-add-dps" step="0.01"></div>
+        <div class="form-group" style="display:flex;align-items:flex-end;">
+          <button class="btn btn-primary btn-block" onclick="addCustomStock()">添加</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 运营日历 ==================== -->
+  <div id="panel-calendar" class="panel">
+    <div class="card">
+      <div class="cal-header">
+        <button class="cal-nav" onclick="calNav(-1)">◀</button>
+        <h3 id="cal-title">2024年1月</h3>
+        <button class="cal-nav" onclick="calNav(1)">▶</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">💡</span>快速添加任务模板</div>
+      <div class="templates" id="task-templates">
+        <button class="tpl-btn" onclick="quickAddTask('朋友圈','发产品种草图文')">📸 产品种草图文</button>
+        <button class="tpl-btn" onclick="quickAddTask('朋友圈','发使用技巧分享')">💡 使用技巧分享</button>
+        <button class="tpl-btn" onclick="quickAddTask('朋友圈','发客户好评截图')">⭐ 客户好评截图</button>
+        <button class="tpl-btn" onclick="quickAddTask('社群','早安问候+互动话题')">👋 早安互动</button>
+        <button class="tpl-btn" onclick="quickAddTask('社群','晚间干货分享')">📖 晚间干货</button>
+        <button class="tpl-btn" onclick="quickAddTask('社群','社群答疑互动')">💬 社群答疑</button>
+        <button class="tpl-btn" onclick="quickAddTask('促销','限时优惠活动')">🔥 限时优惠</button>
+        <button class="tpl-btn" onclick="quickAddTask('促销','新品首发活动')">🆕 新品首发</button>
+        <button class="tpl-btn" onclick="quickAddTask('内容','拍摄短视频')">🎬 拍短视频</button>
+        <button class="tpl-btn" onclick="quickAddTask('内容','写公众号文章')">✍️ 写公众号</button>
+        <button class="tpl-btn" onclick="quickAddTask('互动','私信跟进意向客户')">📱 私信跟进</button>
+        <button class="tpl-btn" onclick="quickAddTask('互动','评论区互动回复')">💬 评论互动</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span>本周任务概览</div>
+      <div id="week-tasks"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Day Detail Modal -->
+<div class="modal-overlay" id="day-modal">
+  <div class="modal">
+    <h3 id="modal-date-title">2024年1月1日</h3>
+    <ul class="task-list" id="modal-task-list"></ul>
+    <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:8px;">
+      <div class="form-row">
+        <div class="form-group">
+          <label>任务类别</label>
+          <select id="modal-task-type">
+            <option value="朋友圈">📸 朋友圈</option>
+            <option value="社群">👥 社群</option>
+            <option value="促销">🎁 促销</option>
+            <option value="内容">📝 内容</option>
+            <option value="互动">🤝 互动</option>
+            <option value="other">📌 其他</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex:2">
+          <label>任务内容</label>
+          <input type="text" id="modal-task-text" placeholder="输入任务内容">
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeDayModal()">关闭</button>
+        <button class="btn btn-success" onclick="addTaskFromModal()">添加任务</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== 通用工具 ====================
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (name === 'calendar') renderCalendar();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function saveLS(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+function loadLS(key) { try { return JSON.parse(localStorage.getItem(key)) || null; } catch { return null; } }
+
+function fmt(n) { return n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+// ==================== 股息计算器 ====================
+let portfolio = loadLS('portfolio') || [];
+
+function addCalcRow() {
+  const name = document.getElementById('calc-name').value.trim();
+  const price = parseFloat(document.getElementById('calc-price').value);
+  const shares = parseInt(document.getElementById('calc-shares').value);
+  const yield_ = parseFloat(document.getElementById('calc-yield').value);
+  const market = document.getElementById('calc-market').value;
+
+  if (!name || isNaN(price) || isNaN(shares) || isNaN(yield_)) {
+    showToast('请填写完整信息');
+    return;
+  }
+
+  portfolio.push({ name, price, shares, yield: yield_, market, id: Date.now() });
+  saveLS('portfolio', portfolio);
+  renderCalc();
+
+  // 清空输入
+  document.getElementById('calc-name').value = '';
+  document.getElementById('calc-price').value = '';
+  document.getElementById('calc-shares').value = '';
+  document.getElementById('calc-yield').value = '';
+  showToast('已添加 ' + name);
+}
+
+function removeCalcRow(id) {
+  portfolio = portfolio.filter(r => r.id !== id);
+  saveLS('portfolio', portfolio);
+  renderCalc();
+}
+
+function renderCalc() {
+  const tbody = document.getElementById('calc-tbody');
+  const empty = document.getElementById('calc-empty');
+  const chartCard = document.getElementById('calc-chart-card');
+
+  if (portfolio.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    chartCard.style.display = 'none';
+    document.getElementById('total-invest').textContent = '¥0';
+    document.getElementById('annual-dividend').textContent = '¥0';
+    document.getElementById('monthly-dividend').textContent = '¥0';
+    document.getElementById('avg-yield').textContent = '0%';
+    return;
+  }
+
+  empty.style.display = 'none';
+  let totalInvest = 0, totalDiv = 0;
+
+  tbody.innerHTML = portfolio.map(r => {
+    const invest = r.price * r.shares;
+    const div = invest * r.yield / 100;
+    totalInvest += invest;
+    totalDiv += div;
+    const yieldClass = r.yield >= 5 ? 'yield-high' : r.yield >= 3 ? 'yield-mid' : 'yield-low';
+    const cur = r.market === '港股' ? 'HK$' : '¥';
+    return `<tr>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.market}</td>
+      <td>${cur}${r.price.toFixed(2)}</td>
+      <td>${r.shares.toLocaleString()}</td>
+      <td>${cur}${fmt(invest)}</td>
+      <td><span class="yield-badge ${yieldClass}">${r.yield}%</span></td>
+      <td><strong>${cur}${fmt(div)}</strong></td>
+      <td><button class="btn btn-danger" onclick="removeCalcRow(${r.id})">删除</button></td>
+    </tr>`;
+  }).join('');
+
+  const avgYield = totalInvest > 0 ? (totalDiv / totalInvest * 100) : 0;
+  // 判断组合里有没有港股
+  const hasHK = portfolio.some(r => r.market === '港股');
+  const cur = hasHK ? '' : '¥';
+
+  document.getElementById('total-invest').textContent = (hasHK ? '' : '¥') + fmt(totalInvest);
+  document.getElementById('annual-dividend').textContent = (hasHK ? '' : '¥') + fmt(totalDiv);
+  document.getElementById('monthly-dividend').textContent = (hasHK ? '' : '¥') + fmt(totalDiv / 12);
+  document.getElementById('avg-yield').textContent = avgYield.toFixed(2) + '%';
+
+  // 渲染图表
+  chartCard.style.display = 'block';
+  const maxDiv = Math.max(...portfolio.map(r => r.price * r.shares * r.yield / 100), 1);
+  const colors = ['#2563eb','#16a34a','#ea580c','#8b5cf6','#06b6d4','#f59e0b','#ec4899','#64748b','#10b981','#d97706'];
+  document.getElementById('calc-chart').innerHTML = portfolio.map((r, i) => {
+    const div = r.price * r.shares * r.yield / 100;
+    const pct = (div / maxDiv * 100).toFixed(1);
+    const cur2 = r.market === '港股' ? 'HK$' : '¥';
+    return `<div class="chart-bar">
+      <div class="chart-bar-label">${r.name}</div>
+      <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${pct}%;background:${colors[i % colors.length]}">${r.yield}%</div></div>
+      <div class="chart-bar-value">${cur2}${fmt(div)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ==================== 港股筛选器 ====================
+const defaultStocks = [
+  { code:'00005', name:'汇丰控股', sector:'银行', price:68.50, yield:5.80, dps:3.97, freq:'季度' },
+  { code:'02388', name:'中银香港', sector:'银行', price:32.15, yield:5.20, dps:1.67, freq:'季度' },
+  { code:'00939', name:'建设银行', sector:'银行', price:5.82, yield:7.10, dps:0.41, freq:'年度' },
+  { code:'01398', name:'工商银行', sector:'银行', price:4.85, yield:7.40, dps:0.36, freq:'年度' },
+  { code:'01288', name:'农业银行', sector:'银行', price:3.92, yield:7.60, dps:0.30, freq:'年度' },
+  { code:'03328', name:'交通银行', sector:'银行', price:5.45, yield:7.20, dps:0.39, freq:'年度' },
+  { code:'03988', name:'中国银行', sector:'银行', price:3.75, yield:7.50, dps:0.28, freq:'年度' },
+  { code:'00002', name:'中电控股', sector:'公用事业', price:67.20, yield:4.50, dps:3.02, freq:'季度' },
+  { code:'02638', name:'港灯电力', sector:'公用事业', price:7.15, yield:5.80, dps:0.41, freq:'季度' },
+  { code:'00006', name:'电能实业', sector:'公用事业', price:49.80, yield:5.40, dps:2.69, freq:'年度' },
+  { code:'00941', name:'中国移动', sector:'电信', price:72.30, yield:6.20, dps:4.48, freq:'年度' },
+  { code:'00728', name:'中国电信', sector:'电信', price:4.28, yield:6.50, dps:0.28, freq:'年度' },
+  { code:'00762', name:'中国联通', sector:'电信', price:8.15, yield:5.80, dps:0.47, freq:'年度' },
+  { code:'00883', name:'中海油', sector:'能源', price:14.95, yield:6.80, dps:1.02, freq:'年度' },
+  { code:'00857', name:'中石油', sector:'能源', price:6.72, yield:7.20, dps:0.48, freq:'年度' },
+  { code:'00823', name:'领展房产', sector:'REITs', price:38.50, yield:5.90, dps:2.27, freq:'半年' },
+  { code:'00778', name:'置富产业', sector:'REITs', price:8.25, yield:6.80, dps:0.56, freq:'季度' },
+  { code:'01225', name:'泓富产业', sector:'REITs', price:3.15, yield:6.40, dps:0.20, freq:'季度' },
+  { code:'01478', name:'汇贤产业', sector:'REITs', price:2.85, yield:7.20, dps:0.21, freq:'半年' },
+  { code:'01038', name:'长江基建', sector:'公用事业', price:52.80, yield:4.80, dps:2.53, freq:'半年' },
+  { code:'00012', name:'恒基兆业', sector:'地产', price:25.30, yield:4.20, dps:1.06, freq:'年度' },
+  { code:'00017', name:'新世界发展', sector:'地产', price:8.75, yield:5.60, dps:0.49, freq:'年度' },
+  { code:'02318', name:'中国平安', sector:'保险', price:42.50, yield:4.30, dps:1.83, freq:'年度' },
+  { code:'02628', name:'中国人寿', sector:'保险', price:14.80, yield:3.80, dps:0.56, freq:'年度' },
+  { code:'00066', name:'港铁公司', sector:'交通', price:25.90, yield:4.10, dps:1.06, freq:'年度' },
+  { code:'00636', name:'香港交易所', sector:'其他', price:298.00, yield:2.80, dps:8.34, freq:'季度' },
+];
+
+let allStocks = [...defaultStocks];
+const customStocks = loadLS('customStocks') || [];
+allStocks = allStocks.concat(customStocks);
+
+function addCustomStock() {
+  const code = document.getElementById('scr-add-code').value.trim();
+  const name = document.getElementById('scr-add-name').value.trim();
+  const sector = document.getElementById('scr-add-sector').value;
+  const price = parseFloat(document.getElementById('scr-add-price').value);
+  const yield_ = parseFloat(document.getElementById('scr-add-yield').value);
+  const dps = parseFloat(document.getElementById('scr-add-dps').value);
+
+  if (!code || !name || isNaN(price) || isNaN(yield_)) {
+    showToast('请填写完整信息');
+    return;
+  }
+
+  const stock = { code, name, sector, price, yield: yield_, dps: isNaN(dps) ? 0 : dps, freq: '-', custom: true };
+  customStocks.push(stock);
+  saveLS('customStocks', customStocks);
+  allStocks.push(stock);
+  filterStocks();
+
+  ['scr-add-code','scr-add-name','scr-add-price','scr-add-yield','scr-add-dps'].forEach(id => document.getElementById(id).value = '');
+  showToast('已添加 ' + name);
+}
+
+function filterStocks() {
+  const search = document.getElementById('scr-search').value.trim().toLowerCase();
+  const sector = document.getElementById('scr-sector').value;
+  const minYield = parseFloat(document.getElementById('scr-yield').value) || 0;
+  const sort = document.getElementById('scr-sort').value;
+
+  let list = allStocks.filter(s => {
+    if (search && !s.name.toLowerCase().includes(search) && !s.code.includes(search)) return false;
+    if (sector && s.sector !== sector) return false;
+    if (s.yield < minYield) return false;
+    return true;
+  });
+
+  // 排序
+  switch(sort) {
+    case 'yield-desc': list.sort((a,b) => b.yield - a.yield); break;
+    case 'yield-asc': list.sort((a,b) => a.yield - b.yield); break;
+    case 'price-desc': list.sort((a,b) => b.price - a.price); break;
+    case 'price-asc': list.sort((a,b) => a.price - b.price); break;
+  }
+
+  const tbody = document.getElementById('scr-tbody');
+  tbody.innerHTML = list.map(s => {
+    const yieldClass = s.yield >= 7 ? 'yield-high' : s.yield >= 5 ? 'yield-mid' : 'yield-low';
+    return `<tr>
+      <td style="color:var(--text-secondary)">${s.code}</td>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.sector}</td>
+      <td>HK$${s.price.toFixed(2)}</td>
+      <td><span class="yield-badge ${yieldClass}">${s.yield}%</span></td>
+      <td>HK$${s.dps.toFixed(2)}</td>
+      <td>${s.freq}</td>
+      <td>${s.custom ? `<button class="btn btn-danger btn-sm" onclick="removeCustomStock('${s.code}')">删除</button>` : ''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function removeCustomStock(code) {
+  const idx = customStocks.findIndex(s => s.code === code);
+  if (idx > -1) {
+    customStocks.splice(idx, 1);
+    saveLS('customStocks', customStocks);
+    allStocks = [...defaultStocks, ...customStocks];
+    filterStocks();
+    showToast('已删除');
+  }
+}
+
+// ==================== 运营日历 ====================
+let calYear, calMonth;
+let calTasks = loadLS('calTasks') || {};
+let selectedDate = null;
+
+function initCal() {
+  const now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth();
+}
+
+function calNav(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  document.getElementById('cal-title').textContent = `${calYear}年${calMonth + 1}月`;
+
+  const grid = document.getElementById('cal-grid');
+  const weekdays = ['日','一','二','三','四','五','六'];
+  let html = weekdays.map(w => `<div class="cal-weekday">${w}</div>`).join('');
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const daysInPrev = new Date(calYear, calMonth, 0).getDate();
+  const today = new Date();
+
+  // 上月
+  for (let i = firstDay - 1; i >= 0; i--) {
+    html += `<div class="cal-day other-month"><div class="day-num">${daysInPrev - i}</div></div>`;
+  }
+
+  // 本月
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const tasks = calTasks[key] || [];
+    const isToday = today.getFullYear() === calYear && today.getMonth() === calMonth && today.getDate() === d;
+    const dots = tasks.slice(0, 3).map(t => `<span class="task-dot ${getTaskCategory(t)}"></span>`).join('');
+
+    html += `<div class="cal-day ${isToday ? 'today' : ''}" onclick="openDayModal('${key}')">
+      <div class="day-num">${d}</div>
+      <div>${dots}</div>
+    </div>`;
+  }
+
+  // 下月补齐
+  const totalCells = firstDay + daysInMonth;
+  const remaining = (7 - totalCells % 7) % 7;
+  for (let i = 1; i <= remaining; i++) {
+    html += `<div class="cal-day other-month"><div class="day-num">${i}</div></div>`;
+  }
+
+  grid.innerHTML = html;
+  renderWeekTasks();
+}
+
+function getTaskCategory(task) {
+  if (task.type === '朋友圈' || task.type === '社群' || task.type === '促销' || task.type === '内容' || task.type === '互动') return task.type;
+  return 'other';
+}
+
+function openDayModal(dateKey) {
+  selectedDate = dateKey;
+  const [y, m, d] = dateKey.split('-');
+  document.getElementById('modal-date-title').textContent = `${y}年${parseInt(m)}月${parseInt(d)}日`;
+
+  const tasks = calTasks[dateKey] || [];
+  const list = document.getElementById('modal-task-list');
+
+  if (tasks.length === 0) {
+    list.innerHTML = '<li style="color:var(--text-secondary)">暂无任务，可从下方添加或使用模板</li>';
+  } else {
+    list.innerHTML = tasks.map((t, i) => {
+      const tagClass = ['朋友圈','社群','促销','内容','互动'].includes(t.type) ? `tag-${t.type}` : 'tag-other';
+      return `<li>
+        <span class="task-tag ${tagClass}">${t.type}</span>
+        <span style="flex:1">${t.text}</span>
+        <button class="btn btn-danger btn-sm" onclick="removeTask('${dateKey}',${i})">✕</button>
+      </li>`;
+    }).join('');
+  }
+
+  document.getElementById('day-modal').classList.add('show');
+}
+
+function closeDayModal() {
+  document.getElementById('day-modal').classList.remove('show');
+  selectedDate = null;
+}
+
+function addTaskFromModal() {
+  if (!selectedDate) return;
+  const type = document.getElementById('modal-task-type').value;
+  const text = document.getElementById('modal-task-text').value.trim();
+  if (!text) { showToast('请输入任务内容'); return; }
+
+  if (!calTasks[selectedDate]) calTasks[selectedDate] = [];
+  calTasks[selectedDate].push({ type, text });
+  saveLS('calTasks', calTasks);
+  document.getElementById('modal-task-text').value = '';
+  openDayModal(selectedDate);
+  renderCalendar();
+  showToast('任务已添加');
+}
+
+function quickAddTask(type, text) {
+  if (!selectedDate) {
+    // 如果没有选中日期，用今天
+    const today = new Date();
+    selectedDate = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+    openDayModal(selectedDate);
+  }
+  if (!calTasks[selectedDate]) calTasks[selectedDate] = [];
+  calTasks[selectedDate].push({ type, text });
+  saveLS('calTasks', calTasks);
+  openDayModal(selectedDate);
+  renderCalendar();
+  showToast('模板任务已添加');
+}
+
+function removeTask(dateKey, index) {
+  calTasks[dateKey].splice(index, 1);
+  if (calTasks[dateKey].length === 0) delete calTasks[dateKey];
+  saveLS('calTasks', calTasks);
+  openDayModal(dateKey);
+  renderCalendar();
+}
+
+function renderWeekTasks() {
+  const container = document.getElementById('week-tasks');
+  const today = new Date();
+  const dayOfWeek = today.getDay();
+  const weekStart = new Date(today);
+  weekStart.setDate(today.getDate() - dayOfWeek);
+
+  let html = '';
+  let hasTasks = false;
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(weekStart);
+    d.setDate(weekStart.getDate() + i);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const tasks = calTasks[key] || [];
+    const isToday = d.toDateString() === today.toDateString();
+    const dayNames = ['周日','周一','周二','周三','周四','周五','周六'];
+
+    if (tasks.length > 0) {
+      hasTasks = true;
+      html += `<div style="margin-bottom:12px;${isToday ? 'background:var(--primary-light);border-radius:8px;padding:8px 12px;' : 'padding:8px 0;'}">
+        <div style="font-weight:600;font-size:13px;margin-bottom:4px;${isToday ? 'color:var(--primary);' : ''}">${dayNames[d.getDay()]} ${d.getMonth()+1}/${d.getDate()} ${isToday ? '（今天）' : ''}</div>
+        ${tasks.map(t => {
+          const tagClass = ['朋友圈','社群','促销','内容','互动'].includes(t.type) ? `tag-${t.type}` : 'tag-other';
+          return `<div style="display:flex;align-items:center;gap:6px;font-size:14px;margin:4px 0;">
+            <span class="task-tag ${tagClass}">${t.type}</span>${t.text}
+          </div>`;
+        }).join('')}
+      </div>`;
+    }
+  }
+
+  if (!hasTasks) {
+    html = '<div style="color:var(--text-secondary);text-align:center;padding:20px;">本周暂无任务，点击日历日期添加</div>';
+  }
+
+  container.innerHTML = html;
+}
+
+// ==================== 初始化 ====================
+renderCalc();
+filterStocks();
+initCal();
+renderCalendar();
+
+// 点击模态框外部关闭
+document.getElementById('day-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeDayModal();
+});
+</script>
+</body>
+</html>
